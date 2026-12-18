@@ -1,8 +1,14 @@
-# 项目状态 — 2026-11-19
+# 项目状态 — 2026-12-17
 
 ## 执行环境规则
 
 - **本项目本地不运行测试或实验。** 本地仅用于代码/文档编辑、静态查看和结果整理；所有测试、验证与训练必须通过 Mind Cluster 的 Slurm 调度执行，严禁在 cluster 登录节点直接运行。
+
+## 当前任务：Andreas Tolias 研究（2026-12-17，进行中）
+
+- **目标**：研究 Andreas Tolias 的工作，重点整理 cellular-level neural recording、single-cell/population recording、two-photon imaging、electrophysiology 与 functional connectomics。
+- **范围**：本条仅登记研究任务，不启动新实验，不修改 `RESULTS_CN.md` 或 `RESULTS_EN.md`。
+- **Cluster 核对**：已尝试通过 SSH 执行只读命令 `squeue -u yizhouc3`，但在主机密钥校验阶段失败（`Host key verification failed`），远端命令未执行，因此实时队列状态未知。没有提交或启动任何 Slurm 作业，也没有在登录节点运行任务。
 
 ## 当前任务：贡献优先版论文的同页中英文版本（2026-11-19，已完成并独立验证）
 
