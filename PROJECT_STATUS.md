@@ -4,6 +4,13 @@
 
 - **本项目本地不运行测试或实验。** 本地仅用于代码/文档编辑、静态查看和结果整理；所有测试、验证与训练必须通过 Mind Cluster 的 Slurm 调度执行，严禁在 cluster 登录节点直接运行。
 
+## 当前任务：Tolias cells-and-networks 深挖（2026-12-17，进行中）
+
+- **目标**：梳理 Andreas Tolias 与细胞及网络关系直接相关的研究，区分结构连接、细胞活动记录和功能交互，并分析这些证据与 XOR/InnerNet 局部二输入算子的关系。
+- **范围边界**：XOR 可作为真实神经元多输入交互的一种候选形式，但本轮先核对 Tolias 工作实际测量了哪些细胞活动、连接和功能关系，不预设记录数据已经证明 XOR 运算。
+- **实验状态**：本轮为文献与概念研究，没有提交或启动实验 job。
+- **Cluster 核对**：已尝试通过 SSH 执行只读命令 `squeue -u yizhouc3`，但在主机密钥校验阶段失败（`Host key verification failed`），远端命令未执行，因此实时队列状态未知。未修改 SSH 安全设置。
+
 ## 当前任务：Andreas Tolias 研究（2026-12-17，已完成）
 
 - **核心结论**：Tolias 的研究路线从灵长类 single-unit 与 chronic multitetrode recording，发展到 population coding 与 brain-state analysis，再到 cell-resolved two-photon imaging、model-in-the-loop 闭环实验、MICrONS functional connectomics 和跨动物 foundation models。
