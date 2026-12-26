@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>单元和网络如何分担计算？ | 双输入整合研究稿</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0 auto;
+      max-inline-size: 69rem;
+      padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 4rem;
+      color: #1b2831;
+      background: #fff;
+      font: 1rem/1.78 system-ui, "PingFang SC", sans-serif;
+      overflow-wrap: anywhere;
+    }
+    a { color: #005c74; text-underline-offset: .19em; text-decoration-thickness: 1px; }
+    a:hover { text-decoration-thickness: 2px; }
+    :focus-visible { outline: 3px solid #15639e; outline-offset: 3px; }
+    [id] { scroll-margin-block-start: 1.25rem; }
+    :is(h2, h3, li):target { background: #fff3cc; }
+    .skip { position: fixed; inset: .75rem auto auto .75rem; z-index: 3; padding: .5rem; background: #fff; }
+    .skip:not(:focus) { clip-path: inset(50%); }
+    .refs li { padding-inline-start: .22rem; }
+    .refs li::marker { content: "[" counter(list-item) "] "; }
+    nav { font-size: .93rem; margin-block-end: 1.5rem; border-block-end: 1px solid #c9d3d8; }
+    nav ul { list-style: none; padding: 0; margin: .4rem 0 .8rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+    nav a { display: block; padding-block: .22rem; }
+    main { min-inline-size: 0; }
+    h1, h2, h3 { line-height: 1.45; }
+    h1 { margin: 0; font-size: clamp(1.45rem, 1.1rem + 1.5vw, 1.9rem); }
+    h2 { margin: 2.1rem 0 .8rem; padding-block-start: .75rem; border-block-start: 1px solid #c9d3d8; font-size: 1.3rem; }
+    h3 { margin: 1.35rem 0 .35rem; font-size: 1.08rem; }
+    p, ul, ol { margin-block: .5rem; }
+    main :is(ol, ul) { padding-inline-start: 1.65rem; }
+    main li { margin-block: .45rem; }
+    main li::marker { color: #465e6c; }
+    .note, caption, .refs { color: #445865; font-size: .94rem; }
+    .status { border-inline-start: 3px solid #297079; padding-inline-start: .85rem; margin-block-start: 1rem; }
+    code { font: .93em/1.5 ui-monospace, monospace; }
+    .formula { padding-inline-start: 1rem; font: 1.18rem/1.6 Georgia, serif; }
+    .table-wrap { overflow: auto; container-type: inline-size; }
+    table { inline-size: 100%; min-inline-size: 38rem; border-spacing: 0; font-size: .95rem; line-height: 1.6; }
+    caption, th, td { text-align: start; vertical-align: top; padding: .55rem .45rem; }
+    th, td { border-block-end: 1px solid #d9e0e4; }
+    thead th { background: #eef3f4; }
+    tbody th { position: sticky; inset-inline-start: 0; background: #fff; inline-size: 22%; }
+    td:first-of-type { inline-size: 20%; }
+    @container (width < 38rem) {
+      table, caption, tbody, tr, th, td { display: block; min-inline-size: 0; }
+      thead { display: none; }
+      tbody th, td:first-of-type { position: static; inline-size: auto; }
+      tbody th { padding-block-start: .8rem; }
+      th, td { border: 0; padding: .1rem 0; }
+      tr { border-block-end: 1px solid #d9e0e4; padding-block-end: .6rem; }
+      td::before { content: attr(data-label) "："; color: #445865; }
+    }
+    @media screen and (min-width: 58rem) {
+      body { display: grid; grid-template-columns: 11rem minmax(0, 49rem); gap: 3rem; padding-block-start: 2.5rem; }
+      nav { align-self: start; position: sticky; inset-block-start: 1rem; max-block-size: calc(100dvh - 2rem); overflow: auto; border: 0; padding: .25rem; }
+      nav ul { grid-template-columns: 1fr; }
+    }
+    @media (pointer: coarse) { nav a { min-block-size: 2.75rem; } }
+    @media print {
+      body { padding: 0; font-size: 10.5pt; color: #000; }
+      nav, .skip, .back { display: none; }
+      h1, h2, h3, caption { break-after: avoid; }
+      li, tr { break-inside: avoid; }
+      .table-wrap { overflow: visible; container-type: normal; }
+      table { min-inline-size: 0; font-size: 9pt; }
+      tbody th { position: static; }
+      a, .note, .refs { color: inherit; }
+      .refs a[href^="https:"]::after { content: " (" attr(href) ")"; font-size: 8pt; }
+    }
+  </style>
+</head>
+<body>
+  <nav id="contents" aria-label="本页目录">
+    <a class="skip" href="#main">跳至正文</a>
+    <strong>研究目录</strong>
+    <ul>
+      <li><a href="#background">背景与八组材料</a></li>
+      <li><a href="#evidence">已有实验的边界</a></li>
+      <li><a href="#questions">六个核心问题</a></li>
+      <li><a href="#alternatives">十个备选方向</a></li>
+      <li><a href="#ranking">独立选题排序</a></li>
+      <li><a href="#routes">三条预实验路线</a></li>
+      <li><a href="#todo">待办与改稿记录</a></li>
+      <li><a href="#references">文献与资料</a></li>
+    </ul>
+  </nav>
+  <main>
+    <header>
+      <h1 id="main" tabindex="-1">单元和网络如何分担计算？</h1>
+      <p class="note">双输入整合研究稿 · <time datetime="2026-12-25">2026-12-25</time> 起草</p>
+      <p>两个网络都能认出同一张手写数字，写入记忆的规则却很不一样。把其中一条规则移到另一个网络，读到最后一个像素时，它还认得这个数字吗？</p>
+      <p>这里把接收两路输入、输出一个数的小网络称为 InnerNet。许多单元可以共用它。投影、循环连接和最后的分类器构成外围网络。我们想知道，哪些计算可以交给外围，哪些必须赶在信息被压缩前完成。</p>
+      <!-- 只在核对集群与数据记录后更新本段。 -->
+      <p class="status" id="status"><strong>待集群验证。</strong>Mind 集群 SSH 连接超时，<code>squeue</code> 未执行，队列状态未知。三条路线均无新实验结果。真实数据只做了公开目录的只读核查，尚未分析试次或神经响应。给 Andreas Tolias 的询问未发送。</p>
+      <p>预实验：<a href="#existing">已有权重</a> · <a href="#synthetic">合成任务</a> · <a href="#neural">神经记录</a></p>
+    </header>
+    <section>
+      <h2 id="background" tabindex="-1">1. 背景与八组材料</h2>
+      <p>起点是软异或（XOR）：只有一路强时响应大，两路都强或都弱时响应小。人工网络学出过这样的曲面<a href="#ref-kim">[1]</a>。但只看四个角，先求和再套一条中间高、两端低的曲线也能做出异或。我们把它当作动机，允许相加、门控或其他规则同样解释数据。</p>
+      <ol>
+        <li>生物学。树突是神经元接收输入的分支。同一分支上的输入怎样合并，取决于它们的位置与强度。人脑切片测到了非单调响应，双输入 XOR 的演示来自模拟<a href="#ref-polsky">[2]</a><a href="#ref-gidon">[3]</a>。</li>
+        <li>数学。先指定允许怎样改换坐标，再问两路作用能否拆成两条一元曲线之和。隐藏通道可以重新定标，实验者独立操纵的物理量则应保留原轴。</li>
+        <li>人工网络。固定学到的单元、重训外网，检验规则能否复用<a href="#ref-kim">[1]</a>。反过来冻结外网、只换一个单元的规则，检验当前网络怎样使用它。多个单元各用不同规则，称为异质性<a href="#ref-geadah">[4]</a>。</li>
+        <li>真实数据。小鼠的左右选择和动作前放电<a href="#ref-steinmetz">[5]</a>、颜色与瞳孔<a href="#ref-franke">[6]</a>、图像子区与钙响应<a href="#ref-ding">[7]</a>提供三种不同的输入与读数。先查哪些组合在同一场记录里实际出现过。</li>
+        <li>自有实验。已知规则的语言模型可校验识别方法。逐像素识别数字的循环网络留下了可互换的权重。卷积网络的计时记录能说明比较成本时容易漏掉什么。</li>
+        <li>方法。先从局部函数提炼公式<a href="#ref-cranmer">[8]</a>，再让候选公式对未见条件作出不同预测。情境决策中的强干扰<a href="#ref-engel">[9]</a>只是一个例子，也可以改变配对或记忆时长。</li>
+        <li>系统。两路信号在什么地方第一次相遇，决定了之前要传多少信息<a href="#ref-nagrani">[10]</a>。还要计入选择位置、搬运数据和实际执行算子的耗时。</li>
+        <li>指标。局部看未参与拟合的输入上能否预测输出；整网看同一张图是否改判、错误落在哪些样本；成本看达到相同质量所需的样本、时间和传输字节。三种尺度分别报告。</li>
+      </ol>
+
+      <h3 id="evidence" tabindex="-1">已有实验能说明什么</h3>
+      <p>在 WikiText-2 语言建模中，先用指定规则训练外围网络，再换入 InnerNet。乘法和 SwiGLU（一条通路经非线性变换后与另一路相乘）各有 20/20 个条件判回原类。每类只有 5 个随机种子，每个种子做 4 种设置；仅乘法组含冻结外围的条件。<a href="../results/audit/causal_matrix_summary.json">逐组结果</a>中的标签按<a href="../scripts/analyze_causal_matrix.py">分析脚本</a>在同一网格上比较两类拟合优度，必须二选一。这是恢复已知规则的校验，不能证明能发现未知规则。</p>
+      <p>受约束的 Seq-MNIST 模型逐个读完 784 个像素再分类。10 次尝试中，8 次完成，1 次训练中出现非数值，1 次训练前内存不足。成功组的<a href="../docs/CODEX_PUBLICATION_AUDIT.md">平均最高准确率为 98.44%</a>。写入和读出函数与标准门控的平均拟合优度 R² 分别只有 <a href="../results/figures/gate_crossseed_seqmin_constrained.json">0.2445 和 0.4470</a>。低拟合本身不能证明外网补偿了差异。</p>
+      <p><strong>旧测试集已参与选模。</strong><a href="../runner/seq_mnist_runner.py">训练流程</a>每轮用测试准确率选最佳权重并调学习率。旧权重只用于探索。重新切分拟合用的图像，无法消除这层污染。确认实验需重新训练，另留从未参与选择的测试集。</p>
+      <p>在 CIFAR-10 上，固定三次多项式并重训外围后，相对 InnerNet 的<a href="../results/audit/deploy_analysis.json">吞吐量为 2.68 倍，准确率低 3.63 个百分点</a>。这里也取了测试峰值。<a href="../scripts/deploy_distilled_cnn.py">计时</a>包含数据传入、前向和反向，不含参数更新。它不能回答同等准确率下推理快多少。</p>
+    </section>
+    <section>
+      <h2 id="questions" tabindex="-1">2. 六个核心问题</h2>
+
+      <h3 id="axes" tabindex="-1">2.1 换一组坐标，交互还在吗？</h3>
+      <p>在原轴上，乘积 <var>xy</var> 不能写成 <var>g(x) + h(y)</var>，因为改变 <var>x</var> 的效果取决于 <var>y</var>。改用和与差作坐标后，两个平方项各自只看一路：</p>
+      <p class="formula"><var>xy</var> = [(<var>x</var> + <var>y</var>)² − (<var>x</var> − <var>y</var>)²] / 4</p>
+      <p>这叫换轴后可分。求和、求差时已经用到了两路信息。并非所有曲面都能这样拆。例如 <var>x²y²</var> 在任何一组固定的可逆线性换轴下都不能在开区域内写成两条一元曲线之和。检验办法是看沿一个新轴的斜率会不会随另一个轴改变。若能拆开，两轴的混合二阶导数必须处处为零。</p>
+      <p>先在真实输入上比等参数的原轴与和差轴二次近似，再把两种近似装回冻结网络。两种都拟合差，只能排除这两个近似，不能排除其他坐标或更灵活的一元函数。</p>
+
+      <h3 id="selective" tabindex="-1">2.2 哪些位置值得调用完整函数？</h3>
+      <p>先用便宜的简式处理全部位置，只在约 5%、10%、20% 的位置改用原函数。选择依据必须在调用前就能算出，例如两路输入的平方和。同预算下随机挑选作对照，另保留全用简式和全用原函数两个端点。</p>
+      <p>完整计算后才知道的误差，只能用来估计改进空间。若可提前计算的分数也能减少改判，再测排序、收集输入和写回输出后的整网延迟。少调用几次不保证更快。</p>
+
+      <h3 id="compensation" tabindex="-1">2.3 换了规则，外围回路能补回来吗？</h3>
+      <p>先把一个网络的写入函数换到另一个网络里，其他权重不动。若调整输出的偏置和尺度就能恢复，优先解释为单位不同。若单步误差已经配平，换来的函数仍比本身的近似更容易在长序列末尾出错，才有理由怀疑它依赖原来的回路。</p>
+      <p>随后固定换入的函数，逐步放开读出层、循环连接等外围权重，比较同样更新次数内恢复了多少。冻结互换测兼容性，重新训练测补偿能力；两种结果应分开写。</p>
+
+      <h3 id="communication" tabindex="-1">2.4 配对信息能穿过多窄的通道？</h3>
+      <p>设两路都是 (1, 0)。把第二路换成 (0, 1)，两路各自的总和不变，逐对相乘再求和却从 1 变成 0。只传两路总和，后面再宽的网络也找不回配对。</p>
+      <p>比较先逐对计算再压缩、先分别压缩再合并，以及能看到全部原始位置的普通网络。若局部计算只胜过已丢配对的模型，证据只支持信息损失。若在保留位置的对照下也能以更窄通道达到同等质量，再测实际传输量。通道维数本身不等于信息比特数。</p>
+
+      <h3 id="transfer" tabindex="-1">2.5 真实神经元的响应能否移植？</h3>
+      <p>先在同一细胞的重复记录中估计两路刺激与响应的关系，检验它能否预测未参与拟合的整个刺激族。再冻结这条函数，用作输入含义相匹配的人工单元。比较达到同等质量需要多少训练样本，对照包括同复杂度的通用函数和打乱配对后拟合的函数。</p>
+      <p>若记录本身不能重复预测，先停在数据覆盖问题。即使两步都成功，能迁移的也是所测响应形状。视觉刺激和胞体钙信号无法定位到某条树突上的突触运算。</p>
+
+      <h3 id="reliability" tabindex="-1">2.6 同一个误差会被整个网络放大吗？</h3>
+      <p>共用函数参数不会自动产生共享噪声。共用一张带误差的查找表、多个通道沿用同一个失准的量化尺度，才有具体的共同误差来源。不同输入落在哪些表项，也会影响误差是否相关。</p>
+      <p>固定单次误差的分布和幅度，对比独立扰动、同组共享和全局共享，测输出误差的相关性、最差一批样本的改判率和多次运行的波动。若分组复制查找表能缓解损失，再估算额外存储与能耗。噪声模拟不能代替芯片测量。</p>
+    </section>
+    <section>
+      <h2 id="alternatives" tabindex="-1">3. 十个备选方向</h2>
+      <ol>
+        <li>细胞类型 × 持续学习。依次学两个任务，比较共用一条规则和分组保留旧规则。学好新任务后，旧任务少忘了多少？</li>
+        <li>内部记忆 × 循环连接。给单元增加短时状态，逐步减少单元之间的反馈连接。延迟多长时，两种记忆开始不能互相替代？</li>
+        <li>单元复杂度 × 网络规模。把相同预算用来加宽外围或加深局部函数，找出两种做法达到同一误差所需成本的交点。</li>
+        <li>响应形状 × 少样本学习。比较中间高、两端低的峰形和单调饱和曲线，看前者是否只在恰好一路强的任务上节省样本。</li>
+        <li>异质性 × 模块化。训练后交换两组单元的规则。若损失只出现在对应子任务，再查分工来自连接还是函数差异。</li>
+        <li>算子 × 硬件。用同一批输入比较查表、分段线性和融合乘加。用另一批量复核，观察延迟排序会不会改变。</li>
+        <li>放电 × 选择。用行为数据选出左右对比度的整合规则，再用它预测未见组合下的动作前放电。分开看选择方向和是否作答。</li>
+        <li>连接 × 非线性。用 MICrONS 的会聚连接<a href="#ref-microns">[11]</a>与距离、调谐相近的重排连接比较，看真实连接能否提高对下游活动的预测。</li>
+        <li>单元 × 认知任务。在情境切换前后分别替换函数，比较切换后的恢复时间。用同一时刻没有切换的试次排除普遍损伤。</li>
+        <li>公式提炼 × 跨任务迁移。在任务甲提炼简式，原样带到任务乙，只训练外围。比较它和任务乙自行学得的规则在哪些输入上分歧。</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2 id="ranking" tabindex="-1">4. 八个独立选题的优先顺序</h2>
+      <p>按问题的辨别力、现有材料和取得反证的成本排序。每一项都可以独立成题。执行时可以共用同一份权重或一轮数据清点，不必等前一题成立。</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="rank-caption">
+        <table>
+          <caption id="rank-caption">选题判断，2026-12-25。代价指下一次能改变判断的比较。</caption>
+          <thead>
+            <tr><th scope="col">顺位与选题</th><th scope="col">准备程度</th><th scope="col">排序理由与代价</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">1　单元与网络补偿</th>
+              <td data-label="准备程度">有两份互换起点</td>
+              <td data-label="排序理由与代价">得分相近但规则不同，换门能直接查兼容性。先做推理，确认补偿还要重训外围，成本中等。</td>
+            </tr>
+            <tr>
+              <th scope="row">2　换轴分解</th>
+              <td data-label="准备程度">有乘积校验</td>
+              <td data-label="排序理由与代价">先排除坐标造成的假差异。两套五参数拟合成本低，结论受候选轴限制。</td>
+            </tr>
+            <tr>
+              <th scope="row">3　选择性调用</th>
+              <td data-label="准备程度">有等额随机对照</td>
+              <td data-label="排序理由与代价">能直接查少数位置是否决定改判。筛查成本低，确认提速要单独优化和计时。</td>
+            </tr>
+            <tr>
+              <th scope="row">4　局部计算与通信</th>
+              <td data-label="准备程度">有配对生成器</td>
+              <td data-label="排序理由与代价">可以独立改变配对和通道宽度。需训练多组小网络，跨设备传输另测，成本中等。</td>
+            </tr>
+            <tr>
+              <th scope="row">5　真实神经元移植</th>
+              <td data-label="准备程度">待核覆盖与许可</td>
+              <td data-label="排序理由与代价">可检验实测形状在新任务中的用途。要先验证响应可靠性，再训练人工网络，成本高。</td>
+            </tr>
+            <tr>
+              <th scope="row">6　多类型单元</th>
+              <td data-label="准备程度">有两种分组对照</td>
+              <td data-label="排序理由与代价">可分开检验多一种规则和分组恰当的作用。合成筛查便宜，自主分工还需新对照。</td>
+            </tr>
+            <tr>
+              <th scope="row">7　人工与真实决策</th>
+              <td data-label="准备程度">可定位候选场次</td>
+              <td data-label="排序理由与代价">同一对刺激可同时检验选择与放电预测。需控制运动和参与状态，跨动物复核成本较高。</td>
+            </tr>
+            <tr>
+              <th scope="row">8　共享误差</th>
+              <td data-label="准备程度">尚缺硬件误差模型</td>
+              <td data-label="排序理由与代价">能区分误差幅度与相关性的影响。模拟便宜，但缺少器件测量就难以推断硬件可靠性。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 id="routes" tabindex="-1">5. 三条预实验路线</h2>
+      <p>所有运行与验证都由 Mind 的 Slurm 作业完成。<a href="README.md">提交与取回说明</a>列出准备步骤和参数，<a href="pilot.sbatch">统一作业脚本</a>每次只运行一条路线。前两路先用 <code>--smoke</code> 检查流程，试运行不用于判断假设。</p>
+
+      <h3 id="existing" tabindex="-1">A. 已有权重：受约束的 Seq-MNIST</h3>
+      <p><a href="existing/README.md">单门替换方案</a> · <a href="existing/pilot.py">existing/pilot.py</a> · 预期输出 <code>existing.json</code></p>
+      <p>先取种子 42 和 44 的<a href="../model/seq_rnn.py">受约束模型</a>轮流作宿主，即保留其余权重的网络。只用训练图校准。每次只换写入记忆的一道门，或从记忆产生隐藏状态的另一道门，重新读完整张图。</p>
+      <ol>
+        <li>在原轨迹上比较门输出误差。换到和差轴既引入 <var>xy</var>，又要求 <var>x²</var> 和 <var>y²</var> 的系数相等，只比两套坐标无法区分这两种影响。用完整二次基 <code>full_quadratic</code>（1、<var>x</var>、<var>y</var>、<var>x²</var>、<var>y²</var>、<var>xy</var>）作嵌套对照：与原轴模型比，检验加入乘积项的收益；与和差轴模型比，检验放开平方项系数限制的影响。拟合改善不能证明原门执行乘法。已知乘积校验的最大绝对误差须小于 10⁻⁸。装回原门后，分类分数须逐项复原。任一项不通过，暂停解释。</li>
+        <li>比较直接互换与调整输出斜率、截距后的互换。把原轨迹上的单步误差和重新运行后的逐图改判、准确率、交叉熵损失分开报。若校准后仍有差异，下一步再加单步误差匹配的自身近似。</li>
+        <li>默认每张图每步按输入强度选 8/128 个单元（6.25%），与同数随机选择比较。后续分别设 <code>--keep</code> 为 6、13、26，近似对应 5%、10%、20%。若多次随机对照下不能稳定减少改判，先不做加速实现。</li>
+      </ol>
+
+      <h3 id="synthetic" tabindex="-1">B. 合成任务：配对、压缩与异质性</h3>
+      <p><a href="synthetic/README.md">合成实验设计</a> · <a href="synthetic/pilot.py">synthetic/pilot.py</a> · 预期输出 <code>raw.json</code> 和 <code>grouped.json</code></p>
+      <p>两路各 12 个数。按前后半段与奇偶位置交叉划成 4 个小组，每组 3 个位置，随机交换其中两个。两路共用同一套置换。无论按半段还是奇偶分组，每一路的组内取值都不变。</p>
+      <p>原样、只换左路顺序、只换右路、两路一起换，四个样本算一组，整组划入同一分区。配对任务看逐对绝对差的均值。混合任务把第二路后半段反号，后半段改看两数之和的绝对值，保持标签和离阈值的距离不变。前两项筛出单换一路就翻转标签的组。求和任务只看总量，换序不改标签。</p>
+      <p>比较宽度 4 和 24 的通道。分别压缩、全连接、固定乘积、共享函数、前后分组、奇偶分组六种模型都接同样结构的分类器。全连接模型 <code>dense</code> 的宽版用 24 → 24 → 24 作参考，不强制降维，也不保证保留全部信息。只有窄版与共享函数模型的参数量接近。看整组全对率，也看单换一路后预测是否翻转。每次都翻转仍可能每次都答错。</p>
+      <p>若局部计算只在配对任务的窄通道下占优，且胜过参数相近的全连接模型，才继续查压缩位置。若前后分组相对共享和奇偶分组的优势在混合任务上更大，再查异质性。前后边界由实验给定，不能据此声称网络自己发现了分工。</p>
+      <h3 id="neural" tabindex="-1">C. 神经记录：先查同一个细胞看过什么</h3>
+      <p><a href="neural/README.md">公开目录、字段与许可</a> · <a href="neural/coverage.py">neural/coverage.py</a> · <a href="neural/andreas.md">给 Andreas 的询问草稿</a></p>
+      <p>目前只核对了公开目录和字段说明，未下载或分析数据。以下次数是可行性筛选门槛，实际覆盖未知。Franke 和 Ding 的复用条件待确认。</p>
+      <p><code>coverage.py</code> 读取 Steinmetz 主包（约 8.86 GB）解压后单个场次的 ALF 格式试次文件（<code>trials.*.npy</code>），不读取放电，预期输出 <code>coverage.json</code>。同一候选场次另有约 312 MB 的 NWB 文件，当前脚本不能直接加载。</p>
+      <ul>
+        <li>Steinmetz <a href="#ref-steinmetz">[5]</a>。先查 <code>Cori_2016-12-14</code>。找左右对比度差相同、总量不同的两组刺激，加上各自的左右镜像。同场四格各有至少 10 次入选才复查首次呈现。分开数左选、右选、不作答和被动重放，不跨场拼格。</li>
+        <li>Franke 与 Willeke <a href="#ref-franke">[6]</a>。仓库的许可说明不一致。获准后固定细胞和光点位置，查绿色与紫外光强度能否独立变化。至少两档对两档、每格 5 次有效呈现才估交互。比较瞳孔状态还须在各组重复达到门槛，并有重叠的跑速范围。</li>
+        <li>Ding <a href="#ref-ding">[7]</a>。先确认新分析许可和实测细胞对应表。固定细胞、母图、遮罩与背景，空白、仅 A、仅 B、A+B 各有至少 5 次有效呈现，才用各格平均响应计算交互：联合响应 − A 响应 − B 响应 + 空白响应。不同图像变体不算重复。缺空白只报遮挡效应。</li>
+      </ul>
+      <p>给 Andreas 的问题先限于一个扫描的条件表、图像和细胞的对应关系、复用许可。另问是否有独立刺激两路已识别神经输入并记录同一目标细胞的资料，读数是膜电位、放电还是树突活动。此类记录能检验另一层问题，不能用两个视觉子区代替。</p>
+    </section>
+
+    <section>
+      <h2 id="todo" tabindex="-1">6. 待办与改稿记录</h2>
+      <ul>
+        <li>集群连接恢复后，先核队列、工作副本、两份权重和 MNIST 文件。分别检查两路试运行的输出，缺少输入时停止。</li>
+        <li>明确主对照、可接受的误差范围和最小有意义差异，再增加随机种子。保留失败分母，按种子报告配对差值和区间。没有检出差异不等于等价。</li>
+        <li>核实 Steinmetz 场次文件与首呈编码。Franke 和 Ding 先列许可与条件缺口，询问草稿留待审阅。</li>
+      </ul>
+      <h3 id="history" tabindex="-1">改稿记录</h3>
+      <p><time datetime="2026-12-25">2026-12-25</time>　初稿。把独立选题排序与三条预实验路线分开。旧稿中的强干扰保留为示例。尚无新数据可据以调整排序。</p>
+      <p>早期笔记：<a href="notes/xor_research_inventory_cn.md">研究盘点</a> · <a href="notes/xor_research_combinations_cn.md">组合选题</a> · <a href="notes/dual_input_paper_outline_cn.md">情境决策论文提纲</a></p>
+    </section>
+
+    <section>
+      <h2 id="references" tabindex="-1">文献与资料</h2>
+      <ol class="refs">
+        <li id="ref-kim" tabindex="-1"><a href="https://doi.org/10.1109/ACCESS.2022.3178951">Kim 等，2022</a>（<a href="https://arxiv.org/abs/2110.06871v2">Yoon 等，2021 预印本</a>）。作者用共享的双输入激活函数研究软 XOR，并固定学到的规则重新训练外围网络。</li>
+        <li id="ref-polsky" tabindex="-1"><a href="https://doi.org/10.1038/nn1253">Polsky 等，2004</a>。作者比较锥体细胞树突分支内和分支间的输入整合。</li>
+        <li id="ref-gidon" tabindex="-1"><a href="https://doi.org/10.1126/science.aax6239">Gidon 等，2020</a>。人类皮层树突的非单调响应来自切片记录，XOR 的计算示例来自模型。</li>
+        <li id="ref-geadah" tabindex="-1"><a href="https://doi.org/10.1371/journal.pcbi.1012567">Geadah 等，2024</a>。研究区分不同单元之间的差异和同一单元随时间变化的适应。</li>
+        <li id="ref-steinmetz" tabindex="-1"><a href="https://doi.org/10.1038/s41586-019-1787-x">Steinmetz 等，2019</a>。小鼠视觉选择记录能对照左右刺激、动作和神经活动。<a href="https://doi.org/10.6084/m9.figshare.9598406.v2">第 2 版数据</a></li>
+        <li id="ref-franke" tabindex="-1"><a href="https://doi.org/10.1038/s41586-022-05270-3">Franke、Willeke 等，2022</a>。作者研究瞳孔变化与小鼠视觉皮层颜色选择性的关系。<a href="https://gin.g-node.org/cajal/Franke_Willeke_2022">颜色刺激与扫描清单</a></li>
+        <li id="ref-ding" tabindex="-1"><a href="https://doi.org/10.1038/s41593-026-02213-3">Ding 等，2026</a>。扩展图 6 的子区遮挡和替换实验提供了核查联合刺激的起点。<a href="https://doi.org/10.12751/g-node.w7feq2">闭环实验数据登记</a></li>
+        <li id="ref-cranmer" tabindex="-1"><a href="https://proceedings.neurips.cc/paper/2020/hash/c9f2f917078bd2db12f23c3b413d9cba-Abstract.html">Cranmer 等，2020</a>。作者从已训练的网络模块提炼公式，并考察公式在新条件下的预测。</li>
+        <li id="ref-engel" tabindex="-1"><a href="https://doi.org/10.1038/s42256-025-01127-2">Tolmachev 与 Engel，2025</a>。图 4 用超出训练范围的干扰区分循环网络的抑制与饱和策略。</li>
+        <li id="ref-nagrani" tabindex="-1"><a href="https://arxiv.org/abs/2107.00135">Nagrani 等，2021</a>。作者限制音频和视频之间交换信息的通道，研究信息融合的位置和代价。</li>
+        <li id="ref-microns" tabindex="-1"><a href="https://doi.org/10.1038/s41586-025-08790-w">MICrONS，2025</a>。同一组织中的解剖连接和功能记录可用于检验连接能否改善活动预测。</li>
+      </ol>
+    </section>
+    <p class="back"><a href="#contents">返回目录</a></p>
+  </main>
+</body>
+</html>
