@@ -1,4 +1,4 @@
-"""Count trial coverage for one unpacked Steinmetz 2019 ALF session."""
+"""Count trial coverage for a Steinmetz 2019 ALF session or Cori ONE v3 parts."""
 
 import argparse
 import json
@@ -94,12 +94,20 @@ def coverage(folder):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--session-dir", type=Path, required=True)
+    parser.add_argument("--one-parts", action="store_true",
+                        help="Read four Cori ONE v3 ZIP ranges from --session-dir on Slurm")
     parser.add_argument("--out-dir", type=Path, required=True)
     args = parser.parse_args()
     source, target = args.session_dir.resolve(), args.out_dir.resolve()
     if target.is_relative_to(source):
         parser.error("Keep the output directory outside the source session")
-    result = coverage(source)
+    if args.one_parts:
+        from .one_parts import one_session
+
+        with one_session(source) as folder:
+            result = coverage(folder)
+    else:
+        result = coverage(source)
     target.mkdir(parents=True, exist_ok=True)
     output = target / "coverage.json"
     with output.open("x", encoding="utf-8") as stream:

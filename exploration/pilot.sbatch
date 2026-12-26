@@ -26,7 +26,7 @@ case ${1:-} in
     neural)
         entry=exploration.neural.coverage
         [[ ${2:-} == --session-dir && -d ${3:-} && -r ${3:-} && -x ${3:-} ]] ||
-            die "Use neural --session-dir <readable unpacked Steinmetz session> [options]."
+            die "Use neural --session-dir <readable ALF directory> or neural --session-dir <readable ONE parts directory> --one-parts."
         ;;
     *) die "Expected existing, synthetic or neural." ;;
 esac

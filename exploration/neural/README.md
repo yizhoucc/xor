@@ -1,6 +1,6 @@
 # 哪些记录能检验双输入整合？
 
-2026-12-25。只核对公开清单、字段说明和作者的读表示例，未下载数据包、分析试次或联系作者。下文的「已查证」限于链接所列内容，可信度高。其余门槛均为本项目的预实验设计，不代表实际覆盖。
+2026-12-25。已取得 Steinmetz 单场的 4 个压缩片段，只含试次和被动刺激元信息。尚未解压核验数组或统计试次，未做神经放电分析。其他数据只核对公开资料，未联系作者。下文门槛是预实验设计，不代表实际覆盖。
 
 | 数据 | 可以问什么 | 下一步 |
 | --- | --- | --- |
@@ -10,24 +10,64 @@
 
 ## Steinmetz：先查一个场次
 
-首跑先找已获准使用的 `Cori_2016-12-14` 单场目录。脚本需要作者 [ALF 格式](https://github.com/nsteinme/steinmetz-et-al-2019/wiki/data-files)的 5 个 `trials.*.npy` 文件，另可读 2 个被动重放文件。下面三个官方清单均未单列这 5 个文件，无法仅凭清单确认其大小、行数或各格重复数。
+首跑用 `Cori_2016-12-14`。作者的 [ALF 格式](https://github.com/nsteinme/steinmetz-et-al-2019/wiki/data-files)把每个字段放在一个文件中。普通模式需要 5 个主动试次文件，可另读 2 个被动重放文件。片段模式固定读取全部 7 个文件。
 
 | [已查证] 官方入口 | 文件大小与首跑适用性 |
 | --- | --- |
-| [主包 v2](https://api.figshare.com/v2/articles/9598406/versions/2) · [文件 17387882](https://api.figshare.com/v2/articles/9598406/files/17387882) | `spikeAndBehavioralData.zip`，8,862,131,563 字节。首选来源。解压层级为 ZIP、`allData.tar`、每场一个 tar、单场文件夹。只需目标场次下表中的文件。 |
-| [单场 NWB v1](https://api.figshare.com/v2/articles/11274968/versions/1) · [文件 19903865](https://api.figshare.com/v2/articles/11274968/files/19903865) | `Steinmetz2019_Cori_2016-12-14.nwb`，311,808,502 字节。这是整场大小。未核实内含试次列与 ALF 的映射，当前脚本不能直接读取。 |
-| [ONE v3](https://api.figshare.com/v2/articles/9974357/versions/3) | 文件 30626811，8,859,697,891 字节。作者示例从已解压的缓存加载 `trials`，清单只列一个 ZIP。 |
+| [ONE v3](https://api.figshare.com/v2/articles/9974357/versions/3) · [文件 30626811](https://api.figshare.com/v2/articles/9974357/files/30626811) | 首选。ZIP 共 8,859,697,891 字节，目标 7 个文件分别压缩，只需传 2,123 字节。 |
+| [主包 v2](https://api.figshare.com/v2/articles/9598406/versions/2) · [文件 17387882](https://api.figshare.com/v2/articles/9598406/files/17387882) | `spikeAndBehavioralData.zip`，8,862,131,563 字节。ZIP 只有一个压缩条目 `allData.tar`，不能直接按场次取文件。 |
+| [单场 NWB v1](https://api.figshare.com/v2/articles/11274968/versions/1) · [文件 19903865](https://api.figshare.com/v2/articles/11274968/files/19903865) | `Steinmetz2019_Cori_2016-12-14.nwb`，311,808,502 字节。已查到试次字段名，未核对取值。脚本不能直接读取。 |
 
 [已查证] 主包和 NWB 的 Figshare 元数据均标为公开、无禁运、允许下载。两者的 `license` 字段为空，[主包登记](https://api.datacite.org/dois/10.6084/m9.figshare.9598406.v2)和 [NWB 登记](https://api.datacite.org/dois/10.6084/m9.figshare.11274968.v1)均标为 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，未见额外事前申请要求。复用时署名 Steinmetz 等人，引用[主包版本](https://doi.org/10.6084/m9.figshare.9598406.v2)或[实际使用的 NWB 版本](https://doi.org/10.6084/m9.figshare.11274968.v1)及[论文](https://doi.org/10.1038/s41586-019-1787-x)，注明许可和所做筛选。
 
-表中两个文件链接只返回元数据。获准取数后，从对应记录的 `download_url` 获取，登记版本和文件 ID，按 `size` 和 `computed_md5` 核对原包，再单独准备输入目录。不要用[作者仓库](https://api.github.com/repos/nsteinme/steinmetz-et-al-2019/git/trees/master?recursive=1)中各 294 字节的 `Cori_2016-12-14_hasLeft.npy`、`_hasRight.npy`、`_hasNone.npy` 替代试次表。这三个[筛选向量](https://github.com/nsteinme/steinmetz-et-al-2019/blob/master/behavior/inclusionData/getIncludedTrials.m)不提供左右对比度。
+不要用[作者仓库](https://api.github.com/repos/nsteinme/steinmetz-et-al-2019/git/trees/master?recursive=1)中的 `Cori_2016-12-14_hasLeft.npy`、`_hasRight.npy`、`_hasNone.npy` 替代试次表。这三个[筛选向量](https://github.com/nsteinme/steinmetz-et-al-2019/blob/master/behavior/inclusionData/getIncludedTrials.m)不提供左右对比度。
+
+### ONE v3：本轮下载的 4 个片段
+
+来源：Nick Steinmetz、Peter Zatka-Haas、Matteo Carandini、Kenneth Harris、Cyrille Rossant，[Distributed coding of choice, action, and engagement across the mouse brain，Figshare ONE v3](https://doi.org/10.6084/m9.figshare.9974357.v3)，[DataCite 登记](https://api.datacite.org/dois/10.6084/m9.figshare.9974357.v3)为 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。本次仅截取单场指定字段，保留原始压缩字节，未改编码。复用时注明作者、版本、许可、筛选和[论文](https://doi.org/10.1038/s41586-019-1787-x)。
+
+[已查证] [下载地址](https://ndownloader.figshare.com/files/30626811)的 HTTP HEAD 返回 403，但按字节范围请求的 GET 返回 206。ZIP 中央目录起点为 8859325681，目标路径为 `9974357/nicklab/Subjects/Cori/2016-12-14/001/alf/`。本轮文件在 `exploration/runs/steinmetz_30626811_Cori_2016-12-14/`，文件名中的范围从 0 开始，含首尾，含 ZIP 本地文件头。
+
+| 文件名 | 字节 | 对应字段（均加 `.npy`） |
+| --- | ---: | --- |
+| `32411615-32412247.part` | 633 | `passiveVisual.contrastLeft`、`passiveVisual.contrastRight` |
+| `204883715-204883901.part` | 187 | `trials.included` |
+| `204887335-204887937.part` | 603 | `trials.repNum`、`trials.response_choice` |
+| `204889768-204890467.part` | 700 | `trials.visualStim_contrastLeft`、`trials.visualStim_contrastRight` |
+
+如需重取，仅做以下传输（zsh，curl 8.4+）。使用新目录，限制单次传输大小，只接受返回码、长度和范围均匹配的响应。不要保存跳转后的临时签名地址。
+
+```zsh
+(
+  set -e
+  dest=$(mktemp -d ./Cori-30626811.XXXXXXXX)
+  print -r -- "$dest"
+  for span in 32411615-32412247 204883715-204883901 204887335-204887937 204889768-204890467; do
+    size=$(( ${span#*-} - ${span%-*} + 1 ))
+    receipt=$(curl -q -fsSL --proto '=https' --max-redirs 4 --max-time 30 \
+      --range "$span" --max-filesize "$size" -o "$dest/$span.tmp" \
+      -w '%{response_code} %{size_download} %header{content-range}' \
+      https://ndownloader.figshare.com/files/30626811)
+    [[ "$receipt" == "206 $size bytes $span/8859697891" ]] || exit 1
+    mv -n "$dest/$span.tmp" "$dest/$span.part"
+  done
+)
+```
 
 ### 在 Mind 上清点
 
-在集群仓库根目录设置 `session_dir` 为直接存放上述 ALF 文件的单场绝对路径。没有数据时暂停。Slurm 在作业脚本启动前打开日志，须先建目录，再提交（见[总说明](../README.md)）。不要在本机或集群登录节点运行 Python。
+将 4 个片段传到 Mind 仓库下的同名目录（`runs/` 不随 Git 同步）。在仓库根目录先建日志目录，再提交。仅在 Slurm 计算节点解压、检查数组和清点，不在本机或登录节点运行 Python。
 
 ```sh
 mkdir -p exploration/runs/logs
+sbatch exploration/pilot.sbatch neural --session-dir exploration/runs/steinmetz_30626811_Cori_2016-12-14 --one-parts
+```
+
+[片段读取器](one_parts.py)按中央目录固定的偏移、完整路径、压缩和原始长度、CRC32 核对每个条目，限制解压大小。仅在作业临时目录新建这 7 个文件，交给原脚本以 `allow_pickle=False` 读取，结束后清理。缺片、校验失败或数组不合规均停止，不写本次清点结果。片段不能用整包 MD5 校验。文件名和片段长度已核实，数组能否解析仍待计算节点确认。
+
+如果已有解压的单场 ALF 目录，仍可用原命令：
+
+```sh
 sbatch exploration/pilot.sbatch neural --session-dir "${session_dir:?请先指定单场次目录}"
 ```
 
@@ -44,8 +84,8 @@ python -m exploration.neural.coverage --session-dir "$session_dir" --out-dir "$o
 | `trials.visualStim_contrastLeft`、`trials.visualStim_contrastRight` | 左右对比度比例，0 为空白，0.5 即 50%。按 $10^{-6}$ 精度取整后配对。 |
 | `trials.response_choice` | 最终登记的 +1 左、-1 右、0 无响应（NoGo）。零值保留，不代表绝对静止。 |
 | `trials.included` | 是否通过任务参与度筛选。未包含原论文的运动时间筛选。 |
-| `trials.repNum` | 任务会重复呈现一些难度较低的条件和空白条件。按原码计数，不假设哪一个码代表首次呈现，不把这些重复当独立抽样。 |
-| `passiveVisual.contrastLeft`、`passiveVisual.contrastRight` | 可选，同样是比例。单独计数被动重放，不与主动试次按行配对。两文件均无则记 null，缺一则报错。 |
+| `trials.repNum` | 任务会重复呈现一些难度较低的条件和空白条件。作者的字段说明未给出首次呈现的编码，目前未知。按原码计数，不把这些重复当独立抽样。 |
+| `passiveVisual.contrastLeft`、`passiveVisual.contrastRight` | 同样是比例。单独计数被动重放，不与主动试次按行配对。普通模式中两文件均无则记 null，缺一则报错。片段模式要求两者齐全。 |
 
 主动文件必需且等长。被动两列也须等长。非有限值、越界对比度、异常选择码和超过 64 档的主动输入会停止清点。先查格式，不用零填补缺失。
 
